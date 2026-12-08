@@ -8,7 +8,7 @@ Paste content, don't link to it: workers start with an empty context and cannot 
 QUESTION: <one bounded question>
 WHY: <one line so the scout knows what matters>
 START HERE: <paths or globs if known>
-RETURN: the scout output format, ≤300 words, with path:line evidence
+RETURN: the scout output format, with path:line evidence
 ```
 
 ## Implementer brief
@@ -52,7 +52,7 @@ ENVIRONMENT (hard rules):
 
 CONSTRAINTS: no new deps unless listed here: <list or none>; no refactors outside scope
 COMMIT: in a worktree, commit on its branch with message prefix "<unit>:"; in the main checkout, don't commit
-RETURN: implementer output format, ≤250 words
+RETURN: implementer output format
 ```
 
 ## Verifier brief
@@ -84,7 +84,7 @@ DESIGN DECISIONS: <pasted, incl. [user-confirmed]>
 PROJECT RULES: <pasted from .foreman/rules.md; a violation is a blocker>
 READ FIRST: .foreman/roles/reviewer/_general.md plus the files in that folder for the stacks the diff touches (checklist; cite rule ids in findings); <skills.json.reviewer paths>; .foreman/stack-guide.md
 SCOPE: <"full change" | "delta only: files X, Y">
-RETURN: reviewer output format, ≤500 words
+RETURN: reviewer output format
 ```
 
 ## Security auditor brief
@@ -100,5 +100,5 @@ READ FIRST:
 - <skills.json.security paths>
 - .foreman/stack-guide.md
 AUDIT COMMAND: <npm audit --omit=dev | pnpm audit | none>
-RETURN: security-auditor output format, ≤600 words
+RETURN: security-auditor output format
 ```

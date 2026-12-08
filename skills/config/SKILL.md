@@ -36,7 +36,6 @@ Settings live in `.foreman/config.json` (project, committed). A user-level defau
     "test": null, "testSubset": null, "testIntegration": null, "e2e": null,
     "audit": null
   },
-  "limits": { "scoutWords": 300, "implementerWords": 250, "reviewerWords": 500, "securityWords": 600 },
   "memory": { "briefing": true, "recallLimit": 10, "exportSecurity": true },
   "context": { "compactAt": 60 },
   "prices": {
@@ -65,7 +64,7 @@ The score is `1 − 0.45·(1 − first-pass rate) − 0.25·(share of reviews on
 
 `worktrees`: `true` isolates implementers in git worktrees only when two or more run at once, and removes each one as soon as it is merged; `false` never uses worktrees.
 
-Model values are the aliases the Agent tool accepts (`haiku`, `sonnet`, `opus`, `inherit`) or a full model id such as `claude-fable-5-2`. `inherit` means "whatever the main session runs on".
+Model values are the aliases the Agent tool accepts (`haiku`, `sonnet`, `opus`, `fable`, `inherit`) or a full model id such as `claude-fable-5-2`. `inherit` means "whatever the main session runs on".
 
 Why these defaults: scouts only read and summarise (Haiku is plenty and cheap); implementers and verifiers need solid code ability at volume (Sonnet); review and security are judgement calls where a stronger model catches what tests can't (Opus). Users who want the top tier for judgement can set `reviewer`/`security` to `claude-fable-5-2`; users optimising cost can set both to `sonnet`.
 
@@ -87,7 +86,7 @@ Why these defaults: scouts only read and summarise (Haiku is plenty and cheap); 
 
 - `/foreman:feature` passes `models.<role>` as the `model` argument on every Agent call; the agent files carry the recommended defaults so the plugin works with no config at all.
 - `testStrategy`:
-  - `targeted-then-full` (recommended): targeted on every iteration, full once at the end.
+  - `targeted-then-full` (recommended): full straight away when every unit's own tests came back green, targeted on fix iterations, full once more after any fix.
   - `targeted-only`: never run the full suite (fast feedback projects with slow suites; CI covers full).
   - `full-only`: full suite each iteration (small suites only).
 - `gates.enforce=false` turns the Stop hook into a reminder instead of a block. `gates.staleHours` (default 6): a run older than this, or owned by another session, is reported but not enforced, so a crashed session can't block later ones.

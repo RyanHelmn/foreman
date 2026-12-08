@@ -32,7 +32,7 @@ description: >
    - 3–5 comparable products or direct competitors: what they ship that this doesn't, what users praise and complain about (reviews, forums, changelogs).
    - the category's table stakes vs differentiators for this user and stage.
    - (if the focus is open) adjacent jobs this user does right before or after using the product.
-   Each returns ≤300 words with sources.
+   Each returns its findings with sources.
 
 5. **Draft** (`⚒ draft`, lead): there is no target count. Zero is a valid answer, and a product that already does its job well should be told so. A suggestion only makes the draft if all of these hold:
    - **signal**: a concrete reason in evidence, citable (a gap competitors' users praise, a complaint, a half-built path in the repo, a stated goal or constraint). "Most apps have it" is not a signal.

@@ -11,6 +11,16 @@ Anthropic articles and docs this plugin's design is distilled from. Fetch these 
 - Building agents with the Claude Agent SDK — https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk
 - Skills explained: Skills vs prompts, Projects, MCP, subagents — https://claude.com/resources/articles/skills-explained
 
+## Calibrating to current models
+
+- Unhobbling agent harnesses (Dec 2026) — https://claude.dev/blog/unhobbling-agent-harnesses/
+- How the Claude Code team thinks about verification (Nov 2026) — https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/
+- Which Claude model should you build with? (Nov 2026) — https://claude.dev/blog/which-claude-model-should-you-build-with/
+- Safely scaling multi-agent teams with Claude Fable 5.2 (Nov 2026) — https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/
+- Context engineering for Claude 5 generation models (Jul 2026) — https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/
+- Docs: Prompting Claude Opus 5.5 — https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5
+- Docs: Prompting Claude Fable 5.2 — https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2
+
 ## Claude Code mechanics
 
 - How and when to use subagents in Claude Code (Apr 2026) — https://claude.com/resources/articles/subagents-in-claude-code

@@ -35,4 +35,4 @@ Dispatch all independent units in one message so they run concurrently. Worktree
 
 ## When to fold back into the lead
 
-After a few runs on a project, if a particular unit type always runs alone and always needs the lead's full context, it is cheaper to do it in the main loop. Reach for workers when: context would bloat the main session, work is parallel, or independent judgement is needed (verify, review, security).
+Decide per unit at plan time, not per project. The lead builds a unit itself when it already holds the context: it read the files while understanding the task, the unit needs another unit's output, or the whole task is one chain of dependent steps that fits in one context window. A worker would start cold, re-read the same files, and hand back less than the lead already knew. Reach for workers when: context would bloat the main session, work is parallel, or independent judgement is needed (verify, review, security). The gates stay with fresh workers either way, so the lead never grades its own build.

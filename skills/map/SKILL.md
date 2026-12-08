@@ -28,7 +28,7 @@ Outputs, all in `.foreman/` at the project root:
 
 `MEM` below means: `node --no-warnings ${CLAUDE_PLUGIN_ROOT}/scripts/memory.mjs`. Run it from the project root.
 
-Say which phase is starting in one line each. Never skip Phase 4.
+Say which phase is starting in one line each. Phase 4 always runs: every later plan rests on the assumptions it confirms.
 
 ## Phase 1 — Fingerprint (parallel scouts)
 
@@ -64,7 +64,7 @@ Combine the briefs with `CLAUDE.md`, `README*`, `docs/`, ADRs, `CONTRIBUTING*`, 
 
 Workers get their role file, the guide and their installed skills. Nothing from a pack is loaded at session start.
 
-## Phase 4 — Confidence loop (mandatory)
+## Phase 4 — Confidence loop
 
 List every assumption the map rests on, tagged **high / medium / low**. Resolve every medium/low that affects planning, testing or security with AskUserQuestion: ≤4 questions per round, most consequential first, options drawn from scout evidence. Repeat until none remain or the user says proceed. Always ask which way wins wherever two house patterns compete for one concern (options: each way, with its file count and exemplar). Typical: which test command CI really runs; multi-tenant or not; deprecated modules; auth roles; migration process; whether foreman may ever run e2e; branching/PR conventions.
 

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-0.8.1-f59e0b?style=flat-square">
+  <img alt="version" src="https://img.shields.io/badge/version-0.9.0-f59e0b?style=flat-square">
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=flat-square">
   <img alt="any stack" src="https://img.shields.io/badge/stack-any-34d399?style=flat-square">
   <img alt="zero dependencies" src="https://img.shields.io/badge/dependencies-0-38bdf8?style=flat-square">
@@ -18,7 +18,7 @@ foreman runs one lead with cheap scouts, isolated implementers, and three gates 
 - **Nothing ships unchecked.** Tests, types and lint, then a fresh-eyes review, then a security pass. Fix loops are capped, so it can't spin forever.
 - **It learns your project.** Lessons, decisions and gotchas are stored after every run and handed to the next one.
 - **Stack specialists, loaded per unit.** 41 packs of checkable rules (NestJS, Next.js, Prisma, Expo, Rails, Go, Shopify…). `/foreman:map` picks the ones your project uses, and foreman's six agents become specialists for that stack only when a worker is dispatched; no stack rules load at session start, and every worker reads only the packs its files use.
-- **Token-frugal.** Workers return summaries, not transcripts. Small tasks stay in the main loop.
+- **Token-frugal.** Workers return summaries, not transcripts. The lead builds what it already has the context for and delegates what runs in parallel.
 - **Gets cheaper and calmer with use.** Every run records what each worker cost and whether its work passed first time. foreman shows you the bill, learns which model handles each kind of task in your repo, and asks less on work with a clean track record.
 
 ## Quick start
@@ -73,9 +73,9 @@ Design is distilled from Anthropic's published guidance (sources in `skills/orch
 
 | Component | Purpose | Default model |
 |---|---|---|
-| `scout` | Read-only research, ≤300-word brief with `path:line` evidence | Haiku |
-| `implementer` | One bounded unit in its own git worktree, ≤250-word report | Sonnet |
-| `verifier` | Black-box tests/typecheck/lint; `targeted` per iteration, `full` once; never passes a partial run | Sonnet |
+| `scout` | Read-only research, compact brief with `path:line` evidence | Haiku |
+| `implementer` | One bounded unit, in its own git worktree when units run in parallel | Sonnet |
+| `verifier` | Black-box tests/typecheck/lint; `full` on a green build, `targeted` on fix iterations; never passes a partial run | Sonnet |
 | `reviewer` | Independent diff review: correctness, fit, design, tests | Opus |
 | `security-auditor` | Source→sink security gate using the stack's security rules + installed security skills | Opus |
 | `auditor` | One-area whole-project audit (performance, architecture, testing, dx, deps, …) with plans | Opus |
@@ -132,10 +132,11 @@ Two config groups drive it (`/foreman:config`):
 
 ## Token economy
 
-- Verification: targeted per iteration, full once at the end, e2e only when enabled.
+- Verification: full straight away when the build came back green, targeted on fix iterations and full once more after them, e2e only when enabled.
 - Review and security: once after convergence; re-runs on the delta only.
 - Workers return summaries, never transcripts. `maxFixIterations` (3) and `gates.maxBlocks` (3) cap every loop.
-- Tasks ≤2 files are done in the main loop.
+- Tasks ≤2 files are done in the main loop. In larger tasks the lead builds the units it already holds the context for; implementers take the parallel and context-heavy ones.
+- A fix that fails twice gets more effort on the same model before a bigger model.
 
 ## Cloned repos
 

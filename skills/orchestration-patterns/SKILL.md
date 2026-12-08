@@ -22,7 +22,7 @@ A single agent with progressively disclosed skills and tools frequently beats bo
 - **Work is parallel** with fresh context per branch — independent research facets, independent components with clean interfaces.
 - **Independent judgement** is needed — verification, review, security. A fresh instance can't be anchored by how the work was produced.
 
-Foreman's scouts cover the first two; verifier/reviewer/security-auditor/auditor cover the third. Everything else stays with the lead.
+Foreman's scouts cover the first two; verifier/reviewer/security-auditor/auditor cover the third. Implementers are for units that run in parallel or would bloat the lead; a unit the lead already holds the context for, it builds itself. Everything else stays with the lead.
 
 ## 2. Split by context, not by problem type
 
@@ -43,7 +43,7 @@ Match model to the judgement the task needs, not to its importance:
 - Write code against a clear brief, run tests → mid (Sonnet).
 - Judge correctness, design, security; synthesise conflicting findings; plan → strongest (Opus / Fable).
 - The lead stays on whatever the session runs; it holds the plan and talks to the user.
-Route escalation on signal: the same failure twice → bigger model with full history.
+Route escalation on signal: the same failure twice → one effort level up on the same model, then a bigger model with full history. Past `high`, another effort level can cost as much as the bigger model.
 
 ## 6. Evals and "what flipped"
 
@@ -53,7 +53,19 @@ When you change the orchestration (fold a worker in, change a model), compare on
 
 Every loop has a cap (fix iterations, re-reviews, re-audits, stop-hook blocks). On exhaustion, stop and report rather than spend more. Agents that can't finish should say so with evidence; a clear "blocked" is a good result.
 
-## 8. Choosing among Claude Code's parallel mechanisms
+## 8. Structure ages with the model
+
+Structure that helped an older model can hold a newer one back, so foreman's own rules are due a re-read whenever the default models change:
+
+- Checks belong on finished work against a done condition, with specific failures sent back and retries capped. "Double-check" instructions and a review after every step cost tokens without catching more.
+- Give the goal, the reason and the done condition; prescribe steps only where order or completeness matters. A rule that stays says when it applies and why.
+- Emphasis words (IMPORTANT, MUST, "be extra careful") are an uncalibrated effort signal. If work looks shallow, raise effort before adding instructions.
+- A visible limit that is too small makes a worker wrap up early and drop findings; keep hard caps as backstops (fix iterations, stop-hook blocks) and leave report length to what the reader needs.
+- Workers should say when their task or environment is broken instead of working around it.
+
+Compare first-pass rate and cost per feature (`memory stats`, `memory cost`) before and after any such change, and run `/doctor prompt-audit` for a second opinion on the skills.
+
+## 9. Choosing among Claude Code's parallel mechanisms
 
 | Need | Use |
 |---|---|
@@ -64,7 +76,7 @@ Every loop has a cap (fix iterations, re-reviews, re-audits, stop-hook blocks). 
 
 Foreman is deliberately the first row: one lead, bounded workers, hard gates. If a task outgrows it (500-file migration, codebase-wide audit), suggest a dynamic workflow instead of stretching foreman.
 
-## 9. Human-agent working rules worth copying
+## 10. Human-agent working rules worth copying
 
 - Agents get defined roles, the tools for the job, and a written scope (foreman's agent files).
 - Trust expands with demonstrated reliability: review everything early, then widen autonomy per task type.

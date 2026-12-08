@@ -14,12 +14,12 @@ description: >
 
 You are the lead. You hold the plan and the user relationship; workers get briefs and return summaries. `MEM` = `node --no-warnings ${CLAUDE_PLUGIN_ROOT}/scripts/memory.mjs` run from the project root.
 
-**Economy rules (non-negotiable)**
+**Economy rules** (each one replaced a habit that cost tokens without catching more)
 
-- Verification runs **once per iteration**, never after individual edits: `targeted` mode per iteration, `full` exactly once at the end, `e2e` only if `config.e2e` is true.
+- Verification runs **once per iteration**, not after individual edits: `full` straight away when every unit's own tests came back green, `targeted` on fix iterations, `full` once more after any fix, `e2e` only if `config.e2e` is true.
 - Review and security run **once** after the fix loop converges; re-runs cover only the delta.
-- Scouts ≤300 words, implementers ≤250; nobody returns transcripts.
-- Split by context, not by role (`references/decomposition.md`). One implementer beats three when units share context.
+- Workers return what you need to act on, not transcripts: you never see their context and they never see yours.
+- Delegate building only when it pays: units that can run in parallel, or a unit whose reading would bloat your context. A unit you already hold the context for (you read its files in Phase 1, it needs another unit's output, or the task is one chain of dependent steps) you build yourself: a handoff starts cold and drops detail. Split by context, not by role (`references/decomposition.md`); one implementer beats three when units share context.
 - Bounded: `config.maxFixIterations` (default 3). On exhaustion, stop and report.
 - Tasks ≤2 files with one concern: do them in the main loop with one targeted verify. Say so.
 
@@ -56,7 +56,7 @@ The Stop hook refuses to end the session while gates are pending. Keep this file
 ## Phase 1 — Understand, then ask until confident
 
 1. Restate the task: goal, scope, out of scope, done condition.
-2. Pull context: map sections, recalled lessons/decisions, files the task obviously touches. Dispatch scouts (parallel, one question each) for anything unanswered: where the code lives, utilities to reuse, how similar features were done, which tests cover the area.
+2. Pull context: map sections, recalled lessons/decisions, files the task obviously touches. For what is still unanswered (where the code lives, utilities to reuse, how similar features were done, which tests cover the area), look it up yourself when it is a file or two; dispatch scouts (parallel, one question each) when the search is broad or there are several independent questions.
 3. **Confidence loop**: list assumptions with high/medium/low confidence. Every medium/low that affects design, scope, data, auth or testing → AskUserQuestion (≤4 per round, options grounded in evidence). Repeat until none remain or the user says go. Store durable answers: `MEM decision add --text "..." --area <area>` and append to the map's Design decisions as `[user-confirmed]`.
 4. **Confidence**: `MEM confidence --types <task types you expect> --paths <likely paths> --json` → write `{ before: <score>, band, contributors }` to `run.json.confidence`; the mod shows it on the gate rail (`conf 0.72`). `band` sets the autonomy against `config.autonomy`: `auto` (≥ `autoAt`), `normal`, or `ask` (< `askBelow`). A score at or above `autoAt` still gives `normal` until the task types have `autonomy.minSamples` judged dispatches here (the output says `auto needs …`). Phase 2 recomputes it from the plan.
 
@@ -64,22 +64,22 @@ The Stop hook refuses to end the session while gates are pending. Keep this file
 
 1. **Show the plan** in ≤15 lines: units (files owned, task type, interface, done condition, skills to read), dependencies (prefer none; define shared interfaces now), verification plan, risk areas, relevant lessons being applied.
 2. **Type each unit**: one of `api, data-model, migration, ui, auth, test, refactor, config, infra, docs, other`, stored as `type` on the unit in `run.json.plan`.
-3. **Pick each implementer's model** and store it as `model` on the unit. `static` mode (default): `models.implementer`. `config.routing.mode = "evidence"`: run `MEM routing suggest --role implementer --type <type> --paths <unit files>` per unit and use its model, showing the basis in the plan (`implementer: opus (sonnet first-pass on migration 2/7 here)`). Add `--no-explore` when the unit's files touch a Risk area in the map or the band is `ask`; otherwise suggest may try the next-cheaper model on a low-risk unit to gather samples (`implementer: haiku (exploring · 1/5 samples)`), and the verifier catches a miss.
+3. **Decide who builds each unit** (economy rules): yourself or an implementer. Store `"model": "lead"` on the units you build and show them as `lead` in the plan; they get no dispatch record, so routing and first-pass rates count workers only. **Pick each implementer's model** for the rest and store it as `model` on the unit. `static` mode (default): `models.implementer`. `config.routing.mode = "evidence"`: run `MEM routing suggest --role implementer --type <type> --paths <unit files>` per unit and use its model, showing the basis in the plan (`implementer: opus (sonnet first-pass on migration 2/7 here)`). Add `--no-explore` when the unit's files touch a Risk area in the map or the band is `ask`; otherwise suggest may try the next-cheaper model on a low-risk unit to gather samples (`implementer: haiku (exploring · 1/5 samples)`), and the verifier catches a miss.
 4. **Recompute confidence**: `MEM confidence --types <the plan's unit types> --paths <all owned files> --json`; write `after` to `run.json.confidence` and set `band` from the **lower** of `before` and `after` (the rail shows `conf 0.72 ↓` when the plan lowered it).
 5. **Approval**: ask only for destructive migrations, public API changes, deletions, or new dependencies; otherwise proceed and say the user can interrupt. Band `ask`: always stop after the plan, list the confidence contributors (one line each), and wait for the go.
 6. Create a task list (TaskCreate): one item per unit plus verify, review, security, merge, remember.
 
 ## Phase 3 — Implement (parallel, isolated)
 
-Per unit, call `implementer` with the brief from `references/briefs.md`: unit, interface, owned files, done condition, pasted conventions, relevant lessons (`MEM relevant --paths <unit files>`), the test-subset/lint/typecheck commands, and files to read first (`.foreman/roles/implementer/_general.md` plus only the pack files in that folder that match the unit's owned files, `skills.json.implementer`, `skills.json.guide`). Dispatch independent units in one message. Use `isolation: "worktree"` only when two or more units run at once (and `config.worktrees` is not false); a lone unit works in the main checkout. Record each worktree's path and branch in `run.json.worktrees`.
+Build your own units (`model: "lead"`) in the main checkout to the same standard a brief would set: read `.foreman/roles/implementer/_general.md` plus the pack files that match the unit's files, follow the house patterns, write the tests, and run the unit's test subset once. Their fixes are yours too. Per worker unit, call `implementer` with the brief from `references/briefs.md`: unit, interface, owned files, done condition, pasted conventions, relevant lessons (`MEM relevant --paths <unit files>`), the test-subset/lint/typecheck commands, and files to read first (`.foreman/roles/implementer/_general.md` plus only the pack files in that folder that match the unit's owned files, `skills.json.implementer`, `skills.json.guide`). Dispatch independent units in one message. Use `isolation: "worktree"` only when something else is being built at the same time, another worker or you (and `config.worktrees` is not false); a lone unit works in the main checkout. Record each worktree's path and branch in `run.json.worktrees`.
 
 On return: `DONE` → add files to `run.json.changedFiles`, merge the worktree branch (resolve trivial conflicts yourself; otherwise one fresh implementer gets both sides), then remove it at once: `git worktree remove --force <path>`, `git branch -D <branch>`, and drop it from `run.json.worktrees`. `BLOCKED` → scope question → ask user; missing interface → define and re-dispatch. `PARTIAL` → fix-loop input.
 
 ## Phase 4 — Verify → fix loop
 
-1. `iteration++`. Call `verifier` in `targeted` mode with requirements, `changedFiles`, commands, `.foreman/roles/verifier/_general.md` plus the pack files there for the stacks the changed files use, `skills.json.verifier`. Minimal context by design.
-2. `PASSED` → step 4. `INCONCLUSIVE` → fix the environment issue, re-run once.
-3. `FAILED` → group failures by unit; one implementer per group (worktree only if several groups run at once; remove after merge) with the failure report verbatim, the files, the violated requirement, "fix only this". Merge, loop to 1. At `maxFixIterations`, stop and report with the failure history. Same failure twice with the same hypothesis → escalate that fix to `models.reviewer` with full history, first setting that unit's `model` in `run.json.plan` to it so the dispatch is recorded against the model that ran.
+1. `iteration++`. Call `verifier` with requirements, `changedFiles`, commands, `.foreman/roles/verifier/_general.md` plus the pack files there for the stacks the changed files use, `skills.json.verifier`. Minimal context by design. Mode: `full` (+`e2e` if enabled) on the first pass when every unit's own test subset came back green, because a targeted pass would only repeat those runs; otherwise `targeted`. (`testStrategy` `targeted-only` never uses `full`; `full-only` always does.)
+2. `PASSED` in `full` → step 5. `PASSED` in `targeted` → step 4. `INCONCLUSIVE` → fix the environment issue, re-run once.
+3. `FAILED` → group failures by unit; one implementer per group, or you for a unit you built (worktree only if several groups run at once; remove after merge) with the failure report verbatim, the files, the violated requirement, "fix only this". Merge, loop to 1. At `maxFixIterations`, stop and report with the failure history. Same failure twice with the same hypothesis → re-dispatch that fix on the same model with `effort: "high"` on the Agent call (where the tool has that argument) and the full history; if it fails again and iterations remain, escalate to `models.reviewer`, first setting that unit's `model` in `run.json.plan` to it so the dispatch is recorded against the model that ran.
 4. Run `verifier` once in `full` (+`e2e` if enabled). One extra fix iteration allowed if it fails; then stop.
 5. `gates.verify = "passed"`. Record what **flipped** between iterations (fixed / newly broken).
 
@@ -95,7 +95,7 @@ Band `auto` only, after an APPROVE: apply the reviewer's should-fixes yourself w
 
 ## Phase 7 — Remember and close
 
-1. **Lessons** (this is what makes the next run better). From verifier failures, reviewer blockers, security findings, blockers, merge conflicts and anything that surprised you, write 0–5 lessons — specific and reusable, never a changelog:
+1. **Lessons** (this is what makes the next run better). From verifier failures, reviewer blockers, security findings, blockers, merge conflicts, environment or tooling problems a worker reported, and anything that surprised you, write 0–5 lessons — specific and reusable, never a changelog:
    `MEM lesson add --feature <id> --kind gotcha|convention|pattern|process --text "..." --paths <paths>`
    Good: "Prisma `$transaction` with interactive callbacks times out under the default 5s on bulk imports; pass `{ timeout }`". Bad: "added a transaction".
 2. `MEM feature finish <id> --outcome done|partial --summary "<2 lines>" --files <changedFiles> --iterations <n> --flipped "<...>" --review <verdict> --security <gate>`
@@ -107,7 +107,7 @@ Band `auto` only, after an APPROVE: apply the reviewer's should-fixes yourself w
 
 ## When things go wrong
 
-- Worker returns a transcript → don't read it; re-dispatch with "return only the output format".
+- Worker returns a long or off-format report → take what you need from it; re-dispatch only if the status or the changed files are missing.
 - User interrupts → write state to `run.json`, summarise, ask.
 - Budget concern → report worker-call count; offer to stop after the next gate.
 - Abandoning → `MEM feature finish <id> --outcome abandoned --summary "<why>"`, clean up as in Phase 7 step 3, `run.json.active = false`, say which gates were skipped.
