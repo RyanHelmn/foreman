@@ -68,6 +68,12 @@ test("another session's run is not enforced", () => {
   assert.equal(r.write, null);
   assert.match(r.out.systemMessage, /another session/);
 });
+test("an unowned run this session's transcript never wrote is left unclaimed", () => {
+  const r = decide({ session_id: "s2", wrote: false }, run(), null);
+  assert.equal(r.write, null);
+  assert.match(r.out.systemMessage, /another session/);
+  assert.equal(decide({ session_id: "s1", wrote: true }, run(), null).write.sessionId, "s1");
+});
 test("a run older than staleHours is not enforced", () => {
   const old = new Date(Date.now() - 7 * 36e5).toISOString();
   const r = decide(sess, run({ started: old }), null);

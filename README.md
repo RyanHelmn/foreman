@@ -73,7 +73,7 @@ Design is distilled from Anthropic's published guidance (sources in `skills/orch
 
 | Component | Purpose | Default model |
 |---|---|---|
-| `scout` | Read-only research, compact brief with `path:line` evidence | Haiku |
+| `scout` | Read-only research, compact brief with `path:line` evidence; also picks which tests a feature run writes and runs | Haiku |
 | `implementer` | One bounded unit, in its own git worktree when units run in parallel | Sonnet |
 | `verifier` | Black-box tests/typecheck/lint; `full` on a green build, `targeted` on fix iterations; never passes a partial run | Sonnet |
 | `reviewer` | Independent diff review: correctness, fit, design, tests | Opus |
@@ -132,6 +132,7 @@ Two config groups drive it (`/foreman:config`):
 
 ## Token economy
 
+- Tests: a Haiku scout picks the few a change genuinely needs before anything is built, so workers write and run those and no others. "None" is a valid answer.
 - Verification: full straight away when the build came back green, targeted on fix iterations and full once more after them, e2e only when enabled.
 - Review and security: once after convergence; re-runs on the delta only.
 - Workers return summaries, never transcripts. `maxFixIterations` (3) and `gates.maxBlocks` (3) cap every loop.

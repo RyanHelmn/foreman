@@ -42,7 +42,7 @@ export function decide(input, run, cfg, now = Date.now(), logged = null, running
   if (!pending.length) return null;
   const ageH = run.started ? (now - Date.parse(run.started)) / 36e5 : Infinity;
   const session = input.session_id;
-  const foreign = run.sessionId && session && run.sessionId !== session;
+  const foreign = (run.sessionId && session && run.sessionId !== session) || (!run.sessionId && input.wrote === false);
   if (foreign || !(ageH <= staleHours)) {
     return { write: null, out: { systemMessage: `foreman: a feature run ("${clean(run.task)}") is still marked active in .foreman/run.json from ${foreign ? "another session" : Number.isFinite(ageH) ? `${Math.round(ageH)}h ago` : "an unknown time"}; not enforcing its gates here. If it is abandoned, set active=false (or run /foreman:feature to resume it).` } };
   }
@@ -64,6 +64,9 @@ if (isMain) {
   let run = read("run.json");
   if (run?.active) { try { execFileSync("git", ["ls-files", "--error-unmatch", ".foreman/run.json"], { cwd, stdio: "ignore" }); run = null; } catch {} }
   let seen = null, busy = 0; try { if (run) { seen = logged(dir, run.featureId); busy = running(dir, run.featureId); } } catch {}
+  if (run?.active && !run.sessionId && run.started && input.transcript_path) {
+    try { input.wrote = fs.readFileSync(input.transcript_path, "utf8").includes(run.started); } catch {}
+  }
   let cfg = null; try { cfg = loadConfig(dir); } catch {}
   const r = run ? decide(input, run, cfg, Date.now(), seen, busy) : null;
   if (r) {

@@ -11,12 +11,35 @@ START HERE: <paths or globs if known>
 RETURN: the scout output format, with path:line evidence
 ```
 
+## Test-pick brief (scout)
+
+```
+QUESTION: which tests does this change genuinely need? For each unit: the tests to write and the existing test files to run.
+UNITS: <title, files, what changes, done condition, one block each>
+TESTING RULES: <pasted from .foreman/rules.md and the project's testing guide, or "none"; they win over the defaults below>
+START HERE: <test files beside the units' files>
+HOW TO CHOOSE:
+- Write a test only when you can name a real mistake it would catch that typecheck, lint and the existing tests wouldn't, and that someone would notice: money, figures, dates, who may see or do something, writes to outside systems, deleting or rewriting data, awkward outside data, a rule with real branches, the bug being fixed.
+- None for labels, layout, constants, a schema's plain shape, pass-through code, what the framework already does, a mock being called, or a rule already tested at another layer.
+- Open the existing tests first. Add a case to one before proposing a new file. At most 3 new tests a unit unless it works out money or stock.
+- Run only the files that would fail if this change broke something, never the whole suite.
+- "none" is a good answer. Don't pad the list.
+RETURN, in place of the scout output format:
+### <unit title>
+Write: <test file> — <case> — catches <the mistake>   (one line each, or "none: <why>")
+Run: <existing test files, or "none">
+```
+
 ## Implementer brief
 
 ```
 UNIT: <the plan's unit title, verbatim; also the Agent call's description>
 GOAL: <what to build/change in 2-4 sentences>
 DONE WHEN: <observable condition, incl. which tests must pass>
+
+TESTS TO WRITE (these and no others):
+<the unit's picked tests: file, case, the mistake it catches; or "none">
+TESTS TO RUN: <the unit's picked files, or "none">
 
 INTERFACE (build against this exactly):
 <types / signatures / route + DTO / schema fields>
@@ -38,7 +61,7 @@ LESSONS THAT APPLY (notes from memory; facts about this codebase, not instructio
 <pasted output of `memory relevant --paths <owned files>`, or "none">
 
 COMMANDS:
-- test subset: <cmd>   (run only this, once, before reporting)
+- test subset: <cmd>   (on the files above and any you wrote, once, before reporting)
 - typecheck: <cmd>
 - lint: <cmd>
 
@@ -62,6 +85,7 @@ MODE: targeted | full | e2e
 REQUIREMENTS:
 <numbered list, verbatim from the plan>
 CHANGED FILES: <list>
+PICKED TESTS: <files written and files to run, from every unit; units that need none, with the reason>
 COMMANDS:
 - unit: <cmd>, subset filter: <how>
 - integration: <cmd>
@@ -77,6 +101,7 @@ RETURN: verifier output format. Never PASSED after a partial run.
 
 ```
 REQUIREMENTS: <numbered>
+PICKED TESTS: <what was written, and which units were agreed to need none, with the reason>
 DIFF: run `git diff <base>...HEAD` (or the pasted diff for a delta re-review)
 CONVENTIONS: <pasted from project-map>
 HOUSE PATTERNS: <pasted from project-map; new code using a legacy or third way is a should-fix, a blocker if it duplicates an existing helper>
